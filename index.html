@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Google Interview Prep Tracker — Kotlin / DSA</title>
+<style>
+  :root{
+    --bg:#14141f;
+    --bg-2:#1a1a2e;
+    --card:#20203a;
+    --card-2:#262646;
+    --line:#33335c;
+    --txt:#e6e6f0;
+    --txt-dim:#9a9ab8;
+    --easy:#2ecc71;
+    --med:#f0a500;
+    --hard:#ef4b5e;
+    --adv:#a855f7;
+    --accent:#4d8dff;
+    --ok:#2ecc71;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+
+  /* ---------- Sticky dashboard ---------- */
+  header.dash{
+    position:sticky;top:0;z-index:50;
+    background:rgba(26,26,46,.96);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .dash-inner{max-width:1040px;margin:0 auto;padding:14px 16px}
+  .dash-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px}
+  .dash-top h1{font-size:18px;margin:0;letter-spacing:.2px}
+  .dash-top .sub{color:var(--txt-dim);font-size:12.5px}
+  .dash-top .spacer{flex:1}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:8px;
+    padding:5px 10px;font-size:12.5px;color:var(--txt-dim);white-space:nowrap;
+  }
+  .stat b{color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
+  .stat.easy b{color:var(--easy)} .stat.med b{color:var(--med)} .stat.hard b{color:var(--hard)}
+  .bar{height:9px;border-radius:999px;background:#2b2b4d;overflow:hidden;margin-top:10px}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--easy));transition:width .35s ease}
+  .meta-line{margin-top:8px;font-size:12px;color:var(--txt-dim);display:flex;flex-wrap:wrap;gap:14px}
+
+  button{
+    font:inherit;cursor:pointer;color:var(--txt);
+    background:var(--card-2);border:1px solid var(--line);
+    border-radius:7px;padding:5px 11px;font-size:12.5px;transition:.15s;
+  }
+  button:hover{border-color:var(--accent);color:#fff}
+  button.danger:hover{border-color:var(--hard);color:var(--hard)}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- Intro ---------- */
+  .intro{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:10px;padding:14px 16px;margin:20px 0;font-size:13.5px;color:var(--txt-dim);
+  }
+  .intro h2{margin:0 0 6px;font-size:14px;color:var(--txt);letter-spacing:.3px;text-transform:uppercase}
+  .intro p{margin:6px 0}
+  .intro code{background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12.5px;color:var(--txt)}
+
+  /* ---------- Topic card ---------- */
+  .topic{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    margin-bottom:14px;overflow:hidden;
+  }
+  .topic.done{border-color:rgba(46,204,113,.45)}
+  .thead{
+    display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;
+    transition:background .15s;
+  }
+  .thead:hover{background:var(--card-2)}
+  .chev{
+    flex:none;width:18px;height:18px;color:var(--txt-dim);
+    transition:transform .3s ease;transform:rotate(-90deg);
+  }
+  .topic.open .chev{transform:rotate(0deg)}
+  .tnum{
+    flex:none;width:26px;height:26px;border-radius:7px;background:var(--bg-2);
+    border:1px solid var(--line);display:grid;place-items:center;
+    font-size:12px;color:var(--txt-dim);font-variant-numeric:tabular-nums;
+  }
+  .ttitle{flex:1;min-width:0}
+  .ttitle .name{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ttitle .counts{font-size:12px;color:var(--txt-dim);margin-top:3px;font-variant-numeric:tabular-nums}
+  .tprog{flex:none;width:150px}
+  .tprog .bar{margin-top:0}
+  .tprog .pct{font-size:11.5px;color:var(--txt-dim);text-align:right;margin-top:4px;font-variant-numeric:tabular-nums}
+
+  .badge{
+    font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
+    padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap;
+  }
+  .b-easy{color:var(--easy);border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.10)}
+  .b-med {color:var(--med); border-color:rgba(240,165,0,.4); background:rgba(240,165,0,.10)}
+  .b-hard{color:var(--hard);border-color:rgba(239,75,94,.4); background:rgba(239,75,94,.10)}
+  .b-adv {color:var(--adv); border-color:rgba(168,85,247,.4); background:rgba(168,85,247,.10)}
+  .b-done{color:var(--ok);border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.10)}
+
+  /* collapse animation (grid 0fr -> 1fr) */
+  .tbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .30s ease}
+  .topic.open .tbody{grid-template-rows:1fr}
+  .tbody > .inner{overflow:hidden;min-height:0}
+  .tbody-pad{padding:0 16px 16px;border-top:1px solid var(--line)}
+
+  .kotlin-tip{
+    margin:14px 0 0;padding:9px 12px;border-radius:8px;font-size:12.5px;
+    background:rgba(77,141,255,.08);border:1px solid rgba(77,141,255,.28);color:#bcd4ff;
+  }
+  .note{
+    margin:10px 0 0;padding:9px 12px;border-radius:8px;font-size:12.5px;
+    background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.28);color:#e8c67e;
+  }
+  h4.sec{
+    margin:18px 0 8px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--txt-dim);
+    display:flex;align-items:center;gap:8px;
+  }
+  h4.sec .cnt{font-weight:400;letter-spacing:0;text-transform:none;font-size:11.5px}
+
+  ul.list{list-style:none;margin:0;padding:0}
+  ul.list li{
+    display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-radius:8px;
+    border:1px solid transparent;transition:background .15s;
+  }
+  ul.list li:hover{background:var(--card-2)}
+  ul.list li.checked{background:rgba(46,204,113,.06);border-color:rgba(46,204,113,.18)}
+  ul.list li.checked .label{color:var(--txt-dim);text-decoration:line-through;text-decoration-color:rgba(154,154,184,.6)}
+  input[type=checkbox]{
+    appearance:none;-webkit-appearance:none;flex:none;
+    width:17px;height:17px;margin:3px 0 0;border-radius:5px;
+    border:1.5px solid #4b4b78;background:var(--bg-2);cursor:pointer;transition:.15s;position:relative;
+  }
+  input[type=checkbox]:hover{border-color:var(--accent)}
+  input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
+  input[type=checkbox]:checked::after{
+    content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+    border:solid #10241a;border-width:0 2px 2px 0;transform:rotate(43deg);
+  }
+  input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .label{flex:1;min-width:0;font-size:13.8px}
+  .plabel{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .pnum{color:var(--txt-dim);font-size:12px;font-variant-numeric:tabular-nums;min-width:34px}
+  .ts{font-size:11.5px;color:var(--ok);opacity:.85;white-space:nowrap}
+  .diff{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:1.5px 7px;border-radius:999px;border:1px solid}
+
+  .topic-actions{display:flex;justify-content:flex-end;margin-top:16px}
+
+  #toast{
+    position:fixed;right:16px;bottom:16px;z-index:100;max-width:min(380px,calc(100vw - 32px));
+    background:var(--card-2);border:1px solid var(--accent);border-left:3px solid var(--accent);
+    color:var(--txt);border-radius:9px;padding:10px 14px;font-size:13px;
+    box-shadow:0 8px 28px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+  }
+  #toast.show{opacity:1;transform:translateY(0)}
+  #toast.err{border-color:var(--hard);border-left-color:var(--hard)}
+
+  footer{color:var(--txt-dim);font-size:12px;text-align:center;padding:24px 0 0;border-top:1px solid var(--line);margin-top:26px}
+
+  @media (max-width:720px){
+    .tprog{width:88px}
+    .ttitle .name{font-size:14.5px}
+    .thead{gap:9px;padding:12px}
+    .tnum{display:none}
+    .dash-top h1{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="dash">
+  <div class="dash-inner">
+    <div class="dash-top">
+      <h1>Google Interview Prep — DSA Tracker</h1>
+      <span class="sub">Kotlin / Java · L3+ · 3–6 month plan</span>
+      <span class="spacer"></span>
+      <div class="btn-row">
+        <button id="expandAll">Expand all</button>
+        <button id="collapseAll">Collapse all</button>
+        <button id="exportBtn" title="Download your progress as a JSON file">Export</button>
+        <button id="importBtn" title="Merge progress from a previously exported JSON file">Import</button>
+        <button id="resetAll" class="danger">Reset all progress</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+    </div>
+
+    <div class="stats">
+      <span class="stat">Problems <b id="sProblems">0 / 0</b></span>
+      <span class="stat">Complete <b id="sPct">0%</b></span>
+      <span class="stat easy">Easy <b id="sEasy">0 / 0</b></span>
+      <span class="stat med">Medium <b id="sMed">0 / 0</b></span>
+      <span class="stat hard">Hard <b id="sHard">0 / 0</b></span>
+      <span class="stat">Prerequisites <b id="sPre">0 / 0</b></span>
+      <span class="stat">Topics done <b id="sTopics">0 / 0</b></span>
+    </div>
+
+    <div class="bar"><i id="globalBar"></i></div>
+
+    <div class="meta-line">
+      <span>Last visit: <span id="lastVisit">—</span></span>
+      <span>Last updated: <span id="lastUpdated">—</span></span>
+      <span>Progress is saved locally in this browser.</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="intro">
+    <h2>How to use this tracker</h2>
+    <p>Topics are ordered easiest → hardest and are meant to be worked <em>in order</em>: each one assumes the previous ones are solid. Open a topic, clear the <strong>Things to Know Before</strong> checklist first (that's the real gate), then work the 10 problems: <strong>5 Easy → 3 Medium → 2 Hard</strong>.</p>
+    <p><strong>Solve everything in Kotlin.</strong> Idiomatic Kotlin is accepted in Google interviews, and it removes boilerplate so you spend the whiteboard time on the algorithm. A few habits that matter under interview conditions: use <code>IntArray</code>/<code>LongArray</code> instead of <code>Array&lt;Int&gt;</code> to avoid boxing in hot loops; <code>ArrayDeque</code> for both stack and queue; <code>PriorityQueue&lt;T&gt;(compareBy { … })</code> for heaps; <code>data class</code> for tuples; and <code>val</code> by default so mutation is visible.</p>
+    <p>Always state complexity out loud before coding — Google interviewers score communication and trade-off reasoning as heavily as the working solution.</p>
+    <p><strong>Moving between devices.</strong> Progress is stored in your browser's <code>localStorage</code>, which is scoped to one origin, one browser and one device — a phone or a second laptop starts empty, and the local <code>file://</code> copy is a separate bucket from the hosted one. Use <strong>Export</strong> to download a small JSON file and <strong>Import</strong> to load it elsewhere. Import <em>merges</em> rather than overwrites (a solved problem never becomes unsolved), so importing twice is harmless; reset first if you want a clean overwrite.</p>
+    <p><strong>A note on the Easy tier for advanced topics:</strong> LeetCode simply has very few Easy problems for Tries, Union-Find, Fenwick/Segment Trees and shortest-path algorithms. For those topics the Easy slots hold deliberately chosen <em>warm-ups</em> that build the exact intuition the Medium/Hard problems need (prefix sums before Fenwick trees, BFS-by-level before Dijkstra, and so on). Two or three foundational problems intentionally appear under more than one topic.</p>
+  </div>
+
+  <main id="topics"></main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    Single-file offline tracker · no backend, no dependencies · all state in <code>localStorage</code>.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * DATA
+ * d: "E" | "M" | "H"  (LeetCode difficulty)
+ * s: LeetCode slug -> https://leetcode.com/problems/<slug>/
+ * ------------------------------------------------------------------ */
+const TOPICS = [
+  {
+    id:"arrays", name:"Arrays & Strings", level:"Easy",
+    kotlin:"Kotlin: prefer IntArray/CharArray over Array<Int> (no boxing). Strings are immutable — build with StringBuilder, and remember s[i] gives a Char, not a String.",
+    prereqs:[
+      "Know that array indexing/read/write is O(1) and insert/delete in the middle is O(n)",
+      "Understand in-place mutation vs. allocating a new array, and why it matters for space complexity",
+      "Be fluent with prefix sums and running aggregates in one pass",
+      "Know Kotlin string basics: substring, split, toCharArray, StringBuilder, Char arithmetic (c - 'a')",
+      "Be able to state time/space complexity for every loop you write",
+      "Understand ASCII vs. Unicode and when a 26-slot IntArray is a valid frequency map"
+    ],
+    problems:[
+      {n:"Two Sum", s:"two-sum", d:"E"},
+      {n:"Best Time to Buy and Sell Stock", s:"best-time-to-buy-and-sell-stock", d:"E"},
+      {n:"Merge Sorted Array", s:"merge-sorted-array", d:"E"},
+      {n:"Plus One", s:"plus-one", d:"E"},
+      {n:"Valid Palindrome", s:"valid-palindrome", d:"E"},
+      {n:"Product of Array Except Self", s:"product-of-array-except-self", d:"M"},
+      {n:"Rotate Image", s:"rotate-image", d:"M"},
+      {n:"Spiral Matrix", s:"spiral-matrix", d:"M"},
+      {n:"First Missing Positive", s:"first-missing-positive", d:"H"},
+      {n:"Text Justification", s:"text-justification", d:"H"}
+    ]
+  },
+  {
+    id:"hash", name:"Hash Maps & Hash Sets", level:"Easy",
+    kotlin:"Kotlin: use HashMap<K,V>() when you need mutation; getOrPut(key){ default } and getOrDefault replace most manual containsKey checks. groupBy / associateBy are fine, but be ready to explain the underlying map.",
+    prereqs:[
+      "Understand how a hash table works: hashing, buckets, collisions, resizing",
+      "Know average O(1) vs. worst-case O(n) lookup and what causes the worst case",
+      "Know that hashCode()/equals() must agree for any key type you define",
+      "Recognise the 'seen so far' pattern: trade O(n) space for O(n) time",
+      "Be able to choose between Set (membership), Map (association) and frequency counting",
+      "Know Kotlin idioms: getOrPut, getOrDefault, mutableMapOf, mutableSetOf"
+    ],
+    problems:[
+      {n:"Contains Duplicate", s:"contains-duplicate", d:"E"},
+      {n:"Valid Anagram", s:"valid-anagram", d:"E"},
+      {n:"Ransom Note", s:"ransom-note", d:"E"},
+      {n:"Intersection of Two Arrays", s:"intersection-of-two-arrays", d:"E"},
+      {n:"First Unique Character in a String", s:"first-unique-character-in-a-string", d:"E"},
+      {n:"Group Anagrams", s:"group-anagrams", d:"M"},
+      {n:"Longest Consecutive Sequence", s:"longest-consecutive-sequence", d:"M"},
+      {n:"Subarray Sum Equals K", s:"subarray-sum-equals-k", d:"M"},
+      {n:"Substring with Concatenation of All Words", s:"substring-with-concatenation-of-all-words", d:"H"},
+      {n:"Insert Delete GetRandom O(1) - Duplicates allowed", s:"insert-delete-getrandom-o1-duplicates-allowed", d:"H"}
+    ]
+  },
+  {
+    id:"twoptr", name:"Two Pointers & Sliding Window", level:"Easy",
+    kotlin:"Kotlin: while loops beat clever functional chains here — you need explicit index control. Use s.toCharArray() for in-place string work.",
+    prereqs:[
+      "Know the three pointer shapes: opposite ends, fast/slow, and left/right window",
+      "Understand why sorted input often unlocks a two-pointer solution",
+      "Be able to prove why a window never needs to move left backwards (amortised O(n))",
+      "Know the fixed-size vs. variable-size window templates by heart",
+      "Be comfortable maintaining window state (counts, sums) incrementally on add/remove",
+      "Understand duplicate-skipping when a sorted array can contain repeats"
+    ],
+    problems:[
+      {n:"Reverse String", s:"reverse-string", d:"E"},
+      {n:"Move Zeroes", s:"move-zeroes", d:"E"},
+      {n:"Remove Duplicates from Sorted Array", s:"remove-duplicates-from-sorted-array", d:"E"},
+      {n:"Squares of a Sorted Array", s:"squares-of-a-sorted-array", d:"E"},
+      {n:"Valid Palindrome II", s:"valid-palindrome-ii", d:"E"},
+      {n:"Longest Substring Without Repeating Characters", s:"longest-substring-without-repeating-characters", d:"M"},
+      {n:"Container With Most Water", s:"container-with-most-water", d:"M"},
+      {n:"3Sum", s:"3sum", d:"M"},
+      {n:"Minimum Window Substring", s:"minimum-window-substring", d:"H"},
+      {n:"Sliding Window Maximum", s:"sliding-window-maximum", d:"H"}
+    ]
+  },
+  {
+    id:"stack", name:"Stack & Queue", level:"Easy",
+    kotlin:"Kotlin: use ArrayDeque<T>() for both stack (addLast/removeLast) and queue (addLast/removeFirst). Avoid java.util.Stack — it is synchronised and legacy.",
+    prereqs:[
+      "Know LIFO vs. FIFO and which real problems map to each",
+      "Be able to implement a stack and a queue on top of an array or linked list",
+      "Understand the monotonic stack pattern and why it is amortised O(n)",
+      "Recognise 'next greater / previous smaller element' as a stack signal",
+      "Know when a deque (double-ended queue) is required instead of a plain queue",
+      "Understand expression parsing: operands, operators, precedence, nesting"
+    ],
+    problems:[
+      {n:"Valid Parentheses", s:"valid-parentheses", d:"E"},
+      {n:"Implement Queue using Stacks", s:"implement-queue-using-stacks", d:"E"},
+      {n:"Baseball Game", s:"baseball-game", d:"E"},
+      {n:"Remove All Adjacent Duplicates In String", s:"remove-all-adjacent-duplicates-in-string", d:"E"},
+      {n:"Backspace String Compare", s:"backspace-string-compare", d:"E"},
+      {n:"Min Stack", s:"min-stack", d:"M"},
+      {n:"Daily Temperatures", s:"daily-temperatures", d:"M"},
+      {n:"Evaluate Reverse Polish Notation", s:"evaluate-reverse-polish-notation", d:"M"},
+      {n:"Largest Rectangle in Histogram", s:"largest-rectangle-in-histogram", d:"H"},
+      {n:"Basic Calculator", s:"basic-calculator", d:"H"}
+    ]
+  },
+  {
+    id:"linked", name:"Linked Lists", level:"Medium",
+    kotlin:"Kotlin: node references are nullable (ListNode?), so lean on ?. and !! deliberately — the compiler forces you to handle the null-terminator case you would otherwise forget.",
+    prereqs:[
+      "Understand node-and-pointer memory layout vs. contiguous arrays",
+      "Be able to reverse a list iteratively with prev/curr/next without hesitating",
+      "Know the dummy-head technique and why it removes edge cases",
+      "Know fast/slow pointers for middle detection and cycle detection (Floyd)",
+      "Be comfortable with null handling on head, tail and single-node lists",
+      "Understand when a doubly linked list plus a hash map is the right design (LRU)"
+    ],
+    problems:[
+      {n:"Reverse Linked List", s:"reverse-linked-list", d:"E"},
+      {n:"Merge Two Sorted Lists", s:"merge-two-sorted-lists", d:"E"},
+      {n:"Linked List Cycle", s:"linked-list-cycle", d:"E"},
+      {n:"Middle of the Linked List", s:"middle-of-the-linked-list", d:"E"},
+      {n:"Remove Duplicates from Sorted List", s:"remove-duplicates-from-sorted-list", d:"E"},
+      {n:"Add Two Numbers", s:"add-two-numbers", d:"M"},
+      {n:"Remove Nth Node From End of List", s:"remove-nth-node-from-end-of-list", d:"M"},
+      {n:"LRU Cache", s:"lru-cache", d:"M"},
+      {n:"Merge k Sorted Lists", s:"merge-k-sorted-lists", d:"H"},
+      {n:"Reverse Nodes in k-Group", s:"reverse-nodes-in-k-group", d:"H"}
+    ]
+  },
+  {
+    id:"bsearch", name:"Binary Search", level:"Medium",
+    kotlin:"Kotlin: use lo + (hi - lo) / 2 to avoid overflow, and remember Int division truncates. IntArray.binarySearch() exists but interviewers want the hand-written loop.",
+    prereqs:[
+      "Understand the loop invariant: which half is provably discarded each step",
+      "Know the mid-point overflow bug and the safe formula",
+      "Be able to write both boundary variants: first index ≥ target, last index ≤ target",
+      "Know when to use while(lo < hi) vs. while(lo <= hi) and what lo means on exit",
+      "Recognise 'binary search on the answer' — searching a value range, not an index range",
+      "Understand monotonic predicates: the problem must be false…false,true…true"
+    ],
+    problems:[
+      {n:"Binary Search", s:"binary-search", d:"E"},
+      {n:"Search Insert Position", s:"search-insert-position", d:"E"},
+      {n:"Sqrt(x)", s:"sqrtx", d:"E"},
+      {n:"First Bad Version", s:"first-bad-version", d:"E"},
+      {n:"Valid Perfect Square", s:"valid-perfect-square", d:"E"},
+      {n:"Search in Rotated Sorted Array", s:"search-in-rotated-sorted-array", d:"M"},
+      {n:"Find First and Last Position of Element in Sorted Array", s:"find-first-and-last-position-of-element-in-sorted-array", d:"M"},
+      {n:"Koko Eating Bananas", s:"koko-eating-bananas", d:"M"},
+      {n:"Median of Two Sorted Arrays", s:"median-of-two-sorted-arrays", d:"H"},
+      {n:"Split Array Largest Sum", s:"split-array-largest-sum", d:"H"}
+    ]
+  },
+  {
+    id:"backtrack", name:"Recursion & Backtracking", level:"Medium",
+    kotlin:"Kotlin: pass a MutableList as the running path and always undo with removeAt(size-1) after the recursive call — forgetting the undo is the classic bug.",
+    prereqs:[
+      "Be able to identify base case, recursive case, and progress toward the base case",
+      "Understand the call stack and how recursion depth becomes O(depth) space",
+      "Know the choose → explore → un-choose (backtrack) template",
+      "Understand the difference between subsets, permutations and combinations, and their counts",
+      "Know how to prune a search tree and why pruning changes practical runtime, not big-O",
+      "Be able to handle duplicates by sorting and skipping equal siblings"
+    ],
+    problems:[
+      {n:"Fibonacci Number", s:"fibonacci-number", d:"E"},
+      {n:"N-th Tribonacci Number", s:"n-th-tribonacci-number", d:"E"},
+      {n:"Power of Two", s:"power-of-two", d:"E"},
+      {n:"Power of Three", s:"power-of-three", d:"E"},
+      {n:"Binary Tree Paths", s:"binary-tree-paths", d:"E"},
+      {n:"Subsets", s:"subsets", d:"M"},
+      {n:"Permutations", s:"permutations", d:"M"},
+      {n:"Word Search", s:"word-search", d:"M"},
+      {n:"N-Queens", s:"n-queens", d:"H"},
+      {n:"Sudoku Solver", s:"sudoku-solver", d:"H"}
+    ]
+  },
+  {
+    id:"trees", name:"Trees (Binary Trees, BST)", level:"Medium",
+    kotlin:"Kotlin: a nullable TreeNode? parameter makes the base case explicit — node ?: return 0 is the whole guard. Use a local fun for recursive helpers that need shared state.",
+    prereqs:[
+      "Know the vocabulary: root, leaf, height, depth, balanced, complete, full",
+      "Be able to write preorder, inorder and postorder — both recursively and with an explicit stack",
+      "Know that inorder traversal of a BST yields sorted order, and why that is the key BST fact",
+      "Understand level-order (BFS) with a queue and how to process one level at a time",
+      "Know the height relationship: O(log n) balanced vs. O(n) degenerate, and the space impact",
+      "Be able to reason about 'return a value up' vs. 'pass state down' in tree recursion"
+    ],
+    problems:[
+      {n:"Maximum Depth of Binary Tree", s:"maximum-depth-of-binary-tree", d:"E"},
+      {n:"Invert Binary Tree", s:"invert-binary-tree", d:"E"},
+      {n:"Symmetric Tree", s:"symmetric-tree", d:"E"},
+      {n:"Same Tree", s:"same-tree", d:"E"},
+      {n:"Balanced Binary Tree", s:"balanced-binary-tree", d:"E"},
+      {n:"Binary Tree Level Order Traversal", s:"binary-tree-level-order-traversal", d:"M"},
+      {n:"Validate Binary Search Tree", s:"validate-binary-search-tree", d:"M"},
+      {n:"Lowest Common Ancestor of a Binary Tree", s:"lowest-common-ancestor-of-a-binary-tree", d:"M"},
+      {n:"Binary Tree Maximum Path Sum", s:"binary-tree-maximum-path-sum", d:"H"},
+      {n:"Serialize and Deserialize Binary Tree", s:"serialize-and-deserialize-binary-tree", d:"H"}
+    ]
+  },
+  {
+    id:"heap", name:"Heaps / Priority Queues", level:"Medium",
+    kotlin:"Kotlin: PriorityQueue<T>(compareBy { it.score }) for a min-heap, compareByDescending { … } for a max-heap. There is no Kotlin-native heap — java.util.PriorityQueue is the expected answer.",
+    prereqs:[
+      "Understand the binary-heap invariant and its array representation (2i+1 / 2i+2)",
+      "Know the costs: peek O(1), push O(log n), pop O(log n), heapify O(n)",
+      "Know why a heap is not sorted and cannot answer 'give me the 5th element' directly",
+      "Recognise the 'top K' pattern: keep a size-K heap of the opposite polarity",
+      "Understand the two-heap (max-heap + min-heap) trick for streaming medians",
+      "Know when Quickselect O(n) average beats a heap for a single top-K query"
+    ],
+    problems:[
+      {n:"Kth Largest Element in a Stream", s:"kth-largest-element-in-a-stream", d:"E"},
+      {n:"Last Stone Weight", s:"last-stone-weight", d:"E"},
+      {n:"Relative Ranks", s:"relative-ranks", d:"E"},
+      {n:"The K Weakest Rows in a Matrix", s:"the-k-weakest-rows-in-a-matrix", d:"E"},
+      {n:"Take Gifts From the Richest Pile", s:"take-gifts-from-the-richest-pile", d:"E"},
+      {n:"Kth Largest Element in an Array", s:"kth-largest-element-in-an-array", d:"M"},
+      {n:"Top K Frequent Elements", s:"top-k-frequent-elements", d:"M"},
+      {n:"K Closest Points to Origin", s:"k-closest-points-to-origin", d:"M"},
+      {n:"Find Median from Data Stream", s:"find-median-from-data-stream", d:"H"},
+      {n:"Sliding Window Median", s:"sliding-window-median", d:"H"}
+    ]
+  },
+  {
+    id:"graphs", name:"Graphs (BFS, DFS)", level:"Medium",
+    kotlin:"Kotlin: represent an adjacency list as Array(n){ mutableListOf<Int>() } or a Map<Int, MutableList<Int>>. Use ArrayDeque for BFS and a BooleanArray for visited — a HashSet is slower and unnecessary for 0..n-1 ids.",
+    prereqs:[
+      "Know adjacency list vs. adjacency matrix and the space/time trade-off",
+      "Understand directed vs. undirected, weighted vs. unweighted, cyclic vs. acyclic",
+      "Be able to write BFS with a queue and DFS both recursively and with a stack",
+      "Know that BFS gives shortest path in an unweighted graph, and why DFS does not",
+      "Always track visited — know where to mark it (on enqueue, not on dequeue) to avoid duplicates",
+      "Recognise a grid as an implicit graph with 4- or 8-directional neighbours",
+      "Know the complexity O(V + E) and how to express V and E for a grid"
+    ],
+    problems:[
+      {n:"Find Center of Star Graph", s:"find-center-of-star-graph", d:"E"},
+      {n:"Find if Path Exists in Graph", s:"find-if-path-exists-in-graph", d:"E"},
+      {n:"Flood Fill", s:"flood-fill", d:"E"},
+      {n:"Island Perimeter", s:"island-perimeter", d:"E"},
+      {n:"Find the Town Judge", s:"find-the-town-judge", d:"E"},
+      {n:"Number of Islands", s:"number-of-islands", d:"M"},
+      {n:"Clone Graph", s:"clone-graph", d:"M"},
+      {n:"Rotting Oranges", s:"rotting-oranges", d:"M"},
+      {n:"Word Ladder", s:"word-ladder", d:"H"},
+      {n:"Bus Routes", s:"bus-routes", d:"H"}
+    ]
+  },
+  {
+    id:"dp", name:"Dynamic Programming", level:"Hard",
+    kotlin:"Kotlin: IntArray(n) { -1 } for memo tables (avoids Integer boxing), Array(n){ IntArray(m) } for 2-D. For top-down, a local recursive fun plus the memo array reads cleanly on a whiteboard.",
+    prereqs:[
+      "Be solid on recursion and backtracking first — DP is memoised recursion",
+      "Understand overlapping subproblems and optimal substructure, and be able to argue both",
+      "Be able to define the state precisely: what does dp[i] / dp[i][j] mean, in one sentence",
+      "Know top-down (memoisation) vs. bottom-up (tabulation) and the trade-offs",
+      "Be able to derive the transition (recurrence) and the base cases separately",
+      "Know the classic families: knapsack, LIS, LCS/edit distance, grid paths, interval DP",
+      "Know space optimisation: rolling arrays when dp[i] only depends on dp[i-1]"
+    ],
+    problems:[
+      {n:"Climbing Stairs", s:"climbing-stairs", d:"E"},
+      {n:"Min Cost Climbing Stairs", s:"min-cost-climbing-stairs", d:"E"},
+      {n:"Pascal's Triangle", s:"pascals-triangle", d:"E"},
+      {n:"Is Subsequence", s:"is-subsequence", d:"E"},
+      {n:"Divisor Game", s:"divisor-game", d:"E"},
+      {n:"House Robber", s:"house-robber", d:"M"},
+      {n:"Coin Change", s:"coin-change", d:"M"},
+      {n:"Longest Increasing Subsequence", s:"longest-increasing-subsequence", d:"M"},
+      {n:"Regular Expression Matching", s:"regular-expression-matching", d:"H"},
+      {n:"Burst Balloons", s:"burst-balloons", d:"H"}
+    ]
+  },
+  {
+    id:"greedy", name:"Greedy Algorithms", level:"Medium",
+    kotlin:"Kotlin: sortedBy / sortedWith(compareBy(...)) makes the greedy ordering explicit and readable — state the sort key out loud, it *is* the algorithm.",
+    prereqs:[
+      "Understand what a greedy choice is and that it is never revisited",
+      "Be able to argue correctness: exchange argument or 'greedy stays ahead'",
+      "Know why greedy fails on 0/1 knapsack but works on fractional knapsack",
+      "Be comfortable choosing and justifying a sort order as the core of the solution",
+      "Recognise interval scheduling and interval merging as greedy shapes",
+      "Know how to construct a counterexample quickly to reject a wrong greedy idea"
+    ],
+    problems:[
+      {n:"Assign Cookies", s:"assign-cookies", d:"E"},
+      {n:"Lemonade Change", s:"lemonade-change", d:"E"},
+      {n:"Can Place Flowers", s:"can-place-flowers", d:"E"},
+      {n:"Array Partition", s:"array-partition", d:"E"},
+      {n:"Split a String in Balanced Strings", s:"split-a-string-in-balanced-strings", d:"E"},
+      {n:"Jump Game", s:"jump-game", d:"M"},
+      {n:"Gas Station", s:"gas-station", d:"M"},
+      {n:"Partition Labels", s:"partition-labels", d:"M"},
+      {n:"Candy", s:"candy", d:"H"},
+      {n:"Minimum Number of Refueling Stops", s:"minimum-number-of-refueling-stops", d:"H"}
+    ]
+  },
+  {
+    id:"trie", name:"Tries (Prefix Trees)", level:"Hard",
+    note:"LeetCode has almost no Easy trie problems. The Easy tier below is prefix/string warm-ups that build the exact intuition — shared prefixes, character-by-character matching — that the Medium and Hard trie problems assume.",
+    kotlin:"Kotlin: class TrieNode { val next = arrayOfNulls<TrieNode>(26); var end = false } is compact and fast; a HashMap<Char, TrieNode> is more flexible for arbitrary alphabets. Discuss the trade-off — interviewers look for it.",
+    prereqs:[
+      "Be comfortable with trees and pointer-based node structures",
+      "Understand that a trie stores shared prefixes once, trading memory for prefix speed",
+      "Know the costs: insert/search O(L) in the word length, independent of dictionary size",
+      "Know the memory cost: up to 26 child pointers per node, and why a HashMap child map may be better",
+      "Understand the end-of-word marker and why prefix-exists ≠ word-exists",
+      "Be able to combine a trie with DFS/backtracking to prune a grid or word search"
+    ],
+    problems:[
+      {n:"Longest Common Prefix", s:"longest-common-prefix", d:"E"},
+      {n:"Counting Words With a Given Prefix", s:"counting-words-with-a-given-prefix", d:"E"},
+      {n:"Check If a Word Occurs As a Prefix of Any Word in a Sentence", s:"check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence", d:"E"},
+      {n:"Find Words Containing Character", s:"find-words-containing-character", d:"E"},
+      {n:"Number of Strings That Appear as Substrings in Word", s:"number-of-strings-that-appear-as-substrings-in-word", d:"E"},
+      {n:"Implement Trie (Prefix Tree)", s:"implement-trie-prefix-tree", d:"M"},
+      {n:"Design Add and Search Words Data Structure", s:"design-add-and-search-words-data-structure", d:"M"},
+      {n:"Replace Words", s:"replace-words", d:"M"},
+      {n:"Word Search II", s:"word-search-ii", d:"H"},
+      {n:"Palindrome Pairs", s:"palindrome-pairs", d:"H"}
+    ]
+  },
+  {
+    id:"unionfind", name:"Union-Find / Disjoint Sets", level:"Hard",
+    note:"There are essentially no Easy union-find problems on LeetCode. The Easy tier here is connectivity and grouping warm-ups — solve them with a hash map first, then re-solve the graph ones with a DSU to feel the difference.",
+    kotlin:"Kotlin: an IntArray parent + IntArray rank is the whole data structure. Write find() with path compression as a tail-recursive or iterative function — 12 lines you should be able to produce from memory.",
+    prereqs:[
+      "Understand the disjoint-set abstraction: find(x) and union(a, b) over equivalence classes",
+      "Know path compression and union by rank/size, and that together they give near-O(1) amortised",
+      "Be able to write the IntArray-based implementation from memory in under two minutes",
+      "Know when DSU beats DFS/BFS: incremental/streaming connectivity queries",
+      "Understand cycle detection in an undirected graph via union-find",
+      "Be able to map non-graph problems (accounts, equations, grids) onto a DSU"
+    ],
+    problems:[
+      {n:"Find Champion I", s:"find-champion-i", d:"E"},
+      {n:"Destination City", s:"destination-city", d:"E"},
+      {n:"Merge Similar Items", s:"merge-similar-items", d:"E"},
+      {n:"Find the Difference of Two Arrays", s:"find-the-difference-of-two-arrays", d:"E"},
+      {n:"Intersection of Two Arrays II", s:"intersection-of-two-arrays-ii", d:"E"},
+      {n:"Number of Provinces", s:"number-of-provinces", d:"M"},
+      {n:"Redundant Connection", s:"redundant-connection", d:"M"},
+      {n:"Accounts Merge", s:"accounts-merge", d:"M"},
+      {n:"Making A Large Island", s:"making-a-large-island", d:"H"},
+      {n:"Swim in Rising Water", s:"swim-in-rising-water", d:"H"}
+    ]
+  },
+  {
+    id:"bits", name:"Bit Manipulation", level:"Medium",
+    kotlin:"Kotlin: operators are infix words — and, or, xor, shl, shr, ushr, inv(). Use ushr for logical right shift; shr keeps the sign bit and will bite you on negative inputs.",
+    prereqs:[
+      "Know binary representation, two's complement, and how negative numbers are stored",
+      "Know AND, OR, XOR, NOT and the shift operators cold",
+      "Know the XOR identities: x xor x = 0, x xor 0 = x, and that XOR is commutative",
+      "Know the standard tricks: n and (n-1) clears the lowest set bit; n and -n isolates it",
+      "Understand bitmasks as compact sets, and subset enumeration over a mask",
+      "Know Int is 32-bit and Long is 64-bit in Kotlin, and where overflow occurs"
+    ],
+    problems:[
+      {n:"Single Number", s:"single-number", d:"E"},
+      {n:"Number of 1 Bits", s:"number-of-1-bits", d:"E"},
+      {n:"Counting Bits", s:"counting-bits", d:"E"},
+      {n:"Reverse Bits", s:"reverse-bits", d:"E"},
+      {n:"Missing Number", s:"missing-number", d:"E"},
+      {n:"Single Number II", s:"single-number-ii", d:"M"},
+      {n:"Sum of Two Integers", s:"sum-of-two-integers", d:"M"},
+      {n:"Bitwise AND of Numbers Range", s:"bitwise-and-of-numbers-range", d:"M"},
+      {n:"Minimum Number of K Consecutive Bit Flips", s:"minimum-number-of-k-consecutive-bit-flips", d:"H"},
+      {n:"Maximum XOR With an Element From Array", s:"maximum-xor-with-an-element-from-array", d:"H"}
+    ]
+  },
+  {
+    id:"sorting", name:"Sorting & Searching Algorithms", level:"Medium",
+    kotlin:"Kotlin: sortedBy returns a new list; sort()/sortWith mutate in place. Know that Kotlin/Java sorts objects with Timsort (stable) and primitives with dual-pivot quicksort (not stable) — that difference is a real interview question.",
+    prereqs:[
+      "Be able to implement merge sort and quicksort, and state their complexities and space use",
+      "Understand stability and when it actually matters",
+      "Know the O(n log n) comparison lower bound and why counting/radix sort can beat it",
+      "Know quickselect for the k-th element in O(n) average time",
+      "Be fluent with custom comparators: compareBy, thenBy, compareByDescending",
+      "Recognise 'sort first' as a legitimate preprocessing step costing O(n log n)"
+    ],
+    problems:[
+      {n:"Majority Element", s:"majority-element", d:"E"},
+      {n:"Sort Array By Parity", s:"sort-array-by-parity", d:"E"},
+      {n:"Height Checker", s:"height-checker", d:"E"},
+      {n:"Relative Sort Array", s:"relative-sort-array", d:"E"},
+      {n:"Maximum Product of Three Numbers", s:"maximum-product-of-three-numbers", d:"E"},
+      {n:"Sort Colors", s:"sort-colors", d:"M"},
+      {n:"Merge Intervals", s:"merge-intervals", d:"M"},
+      {n:"Sort an Array", s:"sort-an-array", d:"M"},
+      {n:"Count of Smaller Numbers After Self", s:"count-of-smaller-numbers-after-self", d:"H"},
+      {n:"Reverse Pairs", s:"reverse-pairs", d:"H"}
+    ]
+  },
+  {
+    id:"segtree", name:"Segment Trees / Fenwick Trees", level:"Advanced",
+    note:"No Easy problems exist for this topic. The Easy tier is prefix-sum work — a Fenwick tree is literally a prefix-sum array that also supports updates, so solve these first and then ask 'what breaks if the array changes?'.",
+    kotlin:"Kotlin: a Fenwick tree is one IntArray of size n+1 plus two 6-line loops (i += i and -i to walk up, i -= i and -i to walk down). Memorise it — it is far shorter than a segment tree and covers most interview needs.",
+    prereqs:[
+      "Be completely comfortable with prefix sums and range queries on a static array",
+      "Understand why a static prefix-sum array breaks under point updates (O(n) rebuild)",
+      "Know the Fenwick (BIT) invariant: index i covers (i - lowbit(i), i]",
+      "Know segment-tree structure: build O(n), query O(log n), update O(log n), 4n array size",
+      "Understand which operations are mergeable (sum, min, max, gcd) and which are not",
+      "Know lazy propagation exists for range updates, and roughly how it defers work",
+      "Be able to say when a simpler tool (prefix sums, sorted map, heap) is sufficient"
+    ],
+    problems:[
+      {n:"Range Sum Query - Immutable", s:"range-sum-query-immutable", d:"E"},
+      {n:"Running Sum of 1d Array", s:"running-sum-of-1d-array", d:"E"},
+      {n:"Find Pivot Index", s:"find-pivot-index", d:"E"},
+      {n:"Left and Right Sum Differences", s:"left-and-right-sum-differences", d:"E"},
+      {n:"Sum of All Odd Length Subarrays", s:"sum-of-all-odd-length-subarrays", d:"E"},
+      {n:"Range Sum Query - Mutable", s:"range-sum-query-mutable", d:"M"},
+      {n:"Range Sum Query 2D - Immutable", s:"range-sum-query-2d-immutable", d:"M"},
+      {n:"My Calendar I", s:"my-calendar-i", d:"M"},
+      {n:"Count of Range Sum", s:"count-of-range-sum", d:"H"},
+      {n:"The Skyline Problem", s:"the-skyline-problem", d:"H"}
+    ]
+  },
+  {
+    id:"advgraph", name:"Advanced Graph Algorithms (Dijkstra, Bellman-Ford, Topological Sort)", level:"Advanced",
+    note:"The Easy tier here is level-by-level BFS practice on trees. That is not padding: Dijkstra is BFS with a priority queue, and getting comfortable with 'process the frontier in order' is the prerequisite that actually transfers.",
+    kotlin:"Kotlin: Dijkstra = PriorityQueue<IntArray>(compareBy { it[1] }) plus an IntArray dist filled with Int.MAX_VALUE. Watch for overflow when adding to MAX_VALUE — guard, or use Long.",
+    prereqs:[
+      "Be fluent with plain BFS/DFS and adjacency-list construction first",
+      "Understand why BFS fails on weighted graphs and what Dijkstra adds",
+      "Know Dijkstra's greedy invariant and that it requires non-negative weights",
+      "Know Bellman-Ford: O(V·E), handles negative weights, and detects negative cycles",
+      "Understand topological order, that it exists only for a DAG, and Kahn's in-degree algorithm",
+      "Know how to detect a cycle in a directed graph (three-colour DFS or Kahn's leftover count)",
+      "Be able to compare Dijkstra O((V+E) log V) vs. BFS O(V+E) vs. Bellman-Ford O(V·E) and pick one"
+    ],
+    problems:[
+      {n:"Minimum Depth of Binary Tree", s:"minimum-depth-of-binary-tree", d:"E"},
+      {n:"Average of Levels in Binary Tree", s:"average-of-levels-in-binary-tree", d:"E"},
+      {n:"Cousins in Binary Tree", s:"cousins-in-binary-tree", d:"E"},
+      {n:"Find if Path Exists in Graph", s:"find-if-path-exists-in-graph", d:"E"},
+      {n:"Destination City", s:"destination-city", d:"E"},
+      {n:"Course Schedule", s:"course-schedule", d:"M"},
+      {n:"Course Schedule II", s:"course-schedule-ii", d:"M"},
+      {n:"Network Delay Time", s:"network-delay-time", d:"M"},
+      {n:"Reconstruct Itinerary", s:"reconstruct-itinerary", d:"H"},
+      {n:"Minimum Cost to Make at Least One Valid Path in a Grid", s:"minimum-cost-to-make-at-least-one-valid-path-in-a-grid", d:"H"}
+    ]
+  }
+];
+
+/* ------------------------------------------------------------------ *
+ * STATE / PERSISTENCE
+ * ------------------------------------------------------------------ */
+const STORE_KEY = "gprep.v1";
+
+const emptyState = () => ({ problems:{}, prereqs:{}, open:{}, lastVisit:null, lastUpdated:null });
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return emptyState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(emptyState(), parsed);
+  }catch(e){
+    console.warn("Could not read saved progress, starting fresh.", e);
+    return emptyState();
+  }
+}
+
+let state = loadState();
+const previousVisit = state.lastVisit;      // captured before we overwrite it
+state.lastVisit = new Date().toISOString();
+
+let saveTimer = null;
+function writeNow(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn("Could not save progress (storage full or blocked).", e); }
+}
+function save(touch){
+  if(touch) state.lastUpdated = new Date().toISOString();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeNow, 60);
+}
+// Debounced writes are cheap, but a tab closed within the debounce window would
+// lose the last click — flush synchronously when the page is being hidden/unloaded.
+addEventListener("pagehide", () => { if(saveTimer) writeNow(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden" && saveTimer) writeNow();
+});
+
+const pKey  = (t, slug) => t + "::" + slug;
+const preKey = (t, i)   => t + "::" + i;
+
+function fmt(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  if(isNaN(d)) return "—";
+  return d.toLocaleString(undefined, {
+    year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit"
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * RENDER
+ * ------------------------------------------------------------------ */
+const DIFF = {
+  E:{ label:"Easy",   cls:"b-easy" },
+  M:{ label:"Medium", cls:"b-med"  },
+  H:{ label:"Hard",   cls:"b-hard" }
+};
+const LEVEL_CLS = { Easy:"b-easy", Medium:"b-med", Hard:"b-hard", Advanced:"b-adv" };
+
+const TOTAL_PROBLEMS = TOPICS.reduce((a,t) => a + t.problems.length, 0);
+const TOTAL_PREREQS  = TOPICS.reduce((a,t) => a + t.prereqs.length, 0);
+const TOTAL_BY_DIFF  = TOPICS.reduce((a,t) => {
+  t.problems.forEach(p => a[p.d]++);
+  return a;
+}, {E:0, M:0, H:0});
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const CHEVRON = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>';
+
+function topicHTML(topic, index){
+  const isOpen = !!state.open[topic.id];
+
+  const prereqItems = topic.prereqs.map((text, i) => {
+    const k = preKey(topic.id, i);
+    const on = !!state.prereqs[k];
+    return `<li class="${on ? "checked" : ""}" data-kind="prereq" data-key="${k}">
+      <input type="checkbox" ${on ? "checked" : ""} aria-label="${esc(text)}" />
+      <span class="label">${esc(text)}</span>
+    </li>`;
+  }).join("");
+
+  const problemItems = topic.problems.map((p, i) => {
+    const k = pKey(topic.id, p.s);
+    const ts = state.problems[k];
+    const d = DIFF[p.d];
+    return `<li class="${ts ? "checked" : ""}" data-kind="problem" data-key="${k}">
+      <input type="checkbox" ${ts ? "checked" : ""} aria-label="${esc(p.n)}" />
+      <span class="label plabel">
+        <span class="pnum">${i + 1}.</span>
+        <a href="https://leetcode.com/problems/${p.s}/" target="_blank" rel="noopener noreferrer">${esc(p.n)}</a>
+        <span class="diff ${d.cls}">${d.label}</span>
+        <span class="ts" data-ts>${ts ? "✓ " + fmt(ts) : ""}</span>
+      </span>
+    </li>`;
+  }).join("");
+
+  return `<section class="topic ${isOpen ? "open" : ""}" id="topic-${topic.id}" data-topic="${topic.id}">
+    <div class="thead" data-toggle role="button" tabindex="0" aria-expanded="${isOpen}">
+      ${CHEVRON}
+      <span class="tnum">${String(index + 1).padStart(2, "0")}</span>
+      <span class="ttitle">
+        <span class="name">${esc(topic.name)}
+          <span class="badge ${LEVEL_CLS[topic.level]}">${topic.level}</span>
+          <span class="badge b-done" data-done-badge hidden>Complete</span>
+        </span>
+        <span class="counts" data-counts></span>
+      </span>
+      <span class="tprog">
+        <span class="bar"><i data-tbar></i></span>
+        <span class="pct" data-tpct>0%</span>
+      </span>
+    </div>
+
+    <div class="tbody"><div class="inner"><div class="tbody-pad">
+      <p class="kotlin-tip">${esc(topic.kotlin)}</p>
+      ${topic.note ? `<p class="note"><strong>Note on problem selection:</strong> ${esc(topic.note)}</p>` : ""}
+
+      <h4 class="sec">Things to Know Before <span class="cnt" data-precount></span></h4>
+      <ul class="list">${prereqItems}</ul>
+
+      <h4 class="sec">LeetCode Problems <span class="cnt" data-probcount></span></h4>
+      <ul class="list">${problemItems}</ul>
+
+      <div class="topic-actions">
+        <button class="danger" data-reset-topic="${topic.id}">Reset this topic</button>
+      </div>
+    </div></div></div>
+  </section>`;
+}
+
+const root = document.getElementById("topics");
+root.innerHTML = TOPICS.map(topicHTML).join("");
+
+/* Re-derive every checkbox/timestamp in the DOM from `state`.
+ * One function for reset, import and any future bulk mutation, so the DOM
+ * can never drift from the source of truth. */
+function syncDomFromState(scope){
+  (scope || root).querySelectorAll("li[data-key]").forEach(li => {
+    const bag = li.dataset.kind === "problem" ? state.problems : state.prereqs;
+    const ts  = bag[li.dataset.key];
+    li.classList.toggle("checked", !!ts);
+    li.querySelector("input").checked = !!ts;
+    const el = li.querySelector("[data-ts]");
+    if(el) el.textContent = ts ? "\u2713 " + fmt(ts) : "";
+  });
+}
+
+let toastTimer = null;
+function toast(msg, isError){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.toggle("err", !!isError);
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
+}
+
+/* ------------------------------------------------------------------ *
+ * STATS
+ * ------------------------------------------------------------------ */
+function refreshTopic(topic){
+  const el = document.getElementById("topic-" + topic.id);
+  const doneP = topic.problems.filter(p => state.problems[pKey(topic.id, p.s)]).length;
+  const doneQ = topic.prereqs.filter((_, i) => state.prereqs[preKey(topic.id, i)]).length;
+
+  const total = topic.problems.length + topic.prereqs.length;
+  const pct = total ? Math.round(((doneP + doneQ) / total) * 100) : 0;
+
+  el.querySelector("[data-counts]").textContent =
+    `${doneP}/${topic.problems.length} problems · ${doneQ}/${topic.prereqs.length} prerequisites`;
+  el.querySelector("[data-precount]").textContent  = `(${doneQ}/${topic.prereqs.length})`;
+  el.querySelector("[data-probcount]").textContent = `(${doneP}/${topic.problems.length} — 5 Easy · 3 Medium · 2 Hard)`;
+  el.querySelector("[data-tbar]").style.width = pct + "%";
+  el.querySelector("[data-tpct]").textContent = pct + "%";
+
+  const complete = pct === 100;
+  el.classList.toggle("done", complete);
+  el.querySelector("[data-done-badge]").hidden = !complete;
+  return complete;
+}
+
+function refreshDashboard(){
+  let doneP = 0, doneQ = 0, topicsDone = 0;
+  const byDiff = {E:0, M:0, H:0};
+
+  TOPICS.forEach(t => {
+    t.problems.forEach(p => {
+      if(state.problems[pKey(t.id, p.s)]){ doneP++; byDiff[p.d]++; }
+    });
+    t.prereqs.forEach((_, i) => { if(state.prereqs[preKey(t.id, i)]) doneQ++; });
+    if(refreshTopic(t)) topicsDone++;
+  });
+
+  const pct = TOTAL_PROBLEMS ? Math.round((doneP / TOTAL_PROBLEMS) * 100) : 0;
+
+  document.getElementById("sProblems").textContent = `${doneP} / ${TOTAL_PROBLEMS}`;
+  document.getElementById("sPct").textContent      = pct + "%";
+  document.getElementById("sEasy").textContent     = `${byDiff.E} / ${TOTAL_BY_DIFF.E}`;
+  document.getElementById("sMed").textContent      = `${byDiff.M} / ${TOTAL_BY_DIFF.M}`;
+  document.getElementById("sHard").textContent     = `${byDiff.H} / ${TOTAL_BY_DIFF.H}`;
+  document.getElementById("sPre").textContent      = `${doneQ} / ${TOTAL_PREREQS}`;
+  document.getElementById("sTopics").textContent   = `${topicsDone} / ${TOPICS.length}`;
+  document.getElementById("globalBar").style.width = pct + "%";
+  document.getElementById("lastUpdated").textContent = fmt(state.lastUpdated);
+}
+
+/* ------------------------------------------------------------------ *
+ * EVENTS (delegated)
+ * ------------------------------------------------------------------ */
+root.addEventListener("change", e => {
+  const box = e.target;
+  if(box.type !== "checkbox") return;
+
+  const li = box.closest("li[data-key]");
+  if(!li) return;
+
+  const key  = li.dataset.key;
+  const kind = li.dataset.kind;
+  const bag  = kind === "problem" ? state.problems : state.prereqs;
+
+  if(box.checked){
+    bag[key] = new Date().toISOString();
+  }else{
+    delete bag[key];
+  }
+
+  li.classList.toggle("checked", box.checked);
+  const tsEl = li.querySelector("[data-ts]");
+  if(tsEl) tsEl.textContent = box.checked ? "✓ " + fmt(bag[key]) : "";
+
+  save(true);
+  refreshDashboard();
+});
+
+root.addEventListener("click", e => {
+  const resetBtn = e.target.closest("[data-reset-topic]");
+  if(resetBtn){
+    e.stopPropagation();
+    const id = resetBtn.dataset.resetTopic;
+    const topic = TOPICS.find(t => t.id === id);
+    if(!confirm(`Reset all progress for "${topic.name}"?\n\nThis clears its ${topic.problems.length} problems and ${topic.prereqs.length} prerequisites. This cannot be undone.`)) return;
+
+    topic.problems.forEach(p => delete state.problems[pKey(id, p.s)]);
+    topic.prereqs.forEach((_, i) => delete state.prereqs[preKey(id, i)]);
+    save(true);
+
+    syncDomFromState(document.getElementById("topic-" + id));
+    refreshDashboard();
+    toast(`Reset "${topic.name}".`);
+    return;
+  }
+
+  const head = e.target.closest("[data-toggle]");
+  if(head && !e.target.closest("a") && !e.target.closest("input")){
+    toggleTopic(head.closest(".topic"));
+  }
+});
+
+root.addEventListener("keydown", e => {
+  if((e.key === "Enter" || e.key === " ") && e.target.matches("[data-toggle]")){
+    e.preventDefault();
+    toggleTopic(e.target.closest(".topic"));
+  }
+});
+
+function toggleTopic(section){
+  const open = section.classList.toggle("open");
+  section.querySelector("[data-toggle]").setAttribute("aria-expanded", String(open));
+  state.open[section.dataset.topic] = open;
+  save(false);
+}
+
+function setAll(open){
+  TOPICS.forEach(t => {
+    const el = document.getElementById("topic-" + t.id);
+    el.classList.toggle("open", open);
+    el.querySelector("[data-toggle]").setAttribute("aria-expanded", String(open));
+    state.open[t.id] = open;
+  });
+  save(false);
+}
+
+document.getElementById("expandAll").addEventListener("click",  () => setAll(true));
+document.getElementById("collapseAll").addEventListener("click", () => setAll(false));
+
+document.getElementById("resetAll").addEventListener("click", () => {
+  if(!confirm(`Reset ALL progress?\n\nThis clears every checked problem and prerequisite across all ${TOPICS.length} topics (${TOTAL_PROBLEMS} problems). This cannot be undone.`)) return;
+  if(!confirm("Are you sure? There is no undo.")) return;
+
+  const openState = state.open;                 // keep the layout, drop the progress
+  state = emptyState();
+  state.open = openState;
+  state.lastVisit = new Date().toISOString();
+  save(true);
+
+  syncDomFromState();
+  refreshDashboard();
+  toast("All progress reset.");
+});
+
+/* ------------------------------------------------------------------ *
+ * EXPORT / IMPORT
+ *
+ * localStorage is scoped to (origin, browser profile, device), so the hosted
+ * copy and the local file:// copy are separate buckets and phones see nothing.
+ * A JSON file is the transport between them.
+ *
+ * Import MERGES rather than replaces. Completion is monotonic — a solved
+ * problem never becomes unsolved — so a set union is the safe operation, and
+ * on conflict we keep the EARLIEST timestamp (the first time you really did
+ * it). That makes import idempotent and order-independent: importing the same
+ * file twice, or A-then-B vs. B-then-A, lands on the same state. Use
+ * "Reset all progress" first if you want replace semantics instead.
+ * ------------------------------------------------------------------ */
+const VALID_PROBLEM_KEYS = new Set();
+const VALID_PREREQ_KEYS  = new Set();
+TOPICS.forEach(t => {
+  t.problems.forEach(p => VALID_PROBLEM_KEYS.add(pKey(t.id, p.s)));
+  t.prereqs.forEach((_, i) => VALID_PREREQ_KEYS.add(preKey(t.id, i)));
+});
+
+function isIsoDate(v){
+  return typeof v === "string" && v.length >= 10 && !isNaN(new Date(v).getTime());
+}
+
+function mergeBag(target, incoming, valid, stats){
+  if(!incoming || typeof incoming !== "object") return;
+  for(const [k, v] of Object.entries(incoming)){
+    if(!valid.has(k) || !isIsoDate(v)){ stats.skipped++; continue; }
+    if(!target[k]){ target[k] = v; stats.added++; }
+    else{
+      if(new Date(v) < new Date(target[k])) target[k] = v;   // keep the earliest
+      stats.already++;
+    }
+  }
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const payload = {
+    app:"google-interview-prep-tracker",
+    schema:1,
+    exportedAt:new Date().toISOString(),
+    problems:state.problems,
+    prereqs:state.prereqs
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url;
+  a.download = `interview-prep-progress-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);   // free the blob, but not before the download starts
+  toast(`Exported ${Object.keys(state.problems).length} problems and ${Object.keys(state.prereqs).length} prerequisites.`);
+});
+
+const importFile = document.getElementById("importFile");
+document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+
+importFile.addEventListener("change", () => {
+  const file = importFile.files && importFile.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onerror = () => toast("Could not read that file.", true);
+  reader.onload = () => {
+    let data;
+    try{ data = JSON.parse(reader.result); }
+    catch(e){ toast("That is not valid JSON.", true); importFile.value = ""; return; }
+
+    if(!data || typeof data !== "object" || (!data.problems && !data.prereqs)){
+      toast("That JSON does not look like a progress export.", true);
+      importFile.value = "";
+      return;
+    }
+
+    const stats = { added:0, already:0, skipped:0 };
+    mergeBag(state.problems, data.problems, VALID_PROBLEM_KEYS, stats);
+    mergeBag(state.prereqs,  data.prereqs,  VALID_PREREQ_KEYS,  stats);
+
+    save(true);
+    syncDomFromState();
+    refreshDashboard();
+
+    const parts = [`${stats.added} newly marked`, `${stats.already} already had`];
+    if(stats.skipped) parts.push(`${stats.skipped} unrecognised entries ignored`);
+    toast("Import merged — " + parts.join(", ") + ".");
+    importFile.value = "";   // let the same file be re-selected later
+  };
+  reader.readAsText(file);
+});
+
+/* ------------------------------------------------------------------ *
+ * INIT
+ * ------------------------------------------------------------------ */
+document.getElementById("lastVisit").textContent = previousVisit ? fmt(previousVisit) : "first visit";
+refreshDashboard();
+save(false);
+</script>
+</body>
+</html>
