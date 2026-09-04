@@ -64,7 +64,31 @@
   }
   button:hover{border-color:var(--accent);color:#fff}
   button.danger:hover{border-color:var(--hard);color:var(--hard)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--line);color:var(--txt)}
   .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- Sync ---------- */
+  .sync-status{display:inline-flex;align-items:center;gap:6px}
+  .sync-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--txt-dim);flex:none}
+  .sync-status.ok::before{background:var(--ok)}
+  .sync-status.busy::before{background:var(--accent)}
+  .sync-status.error::before{background:var(--hard)}
+  .sync-status.error{color:var(--hard)}
+  .sync-panel{
+    margin-top:12px;padding:12px 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    font-size:12.5px;color:var(--txt-dim);
+  }
+  .sync-panel p{margin:0 0 10px}
+  .sync-panel label{display:block;margin-bottom:10px;color:var(--txt)}
+  .sync-panel input{
+    display:block;width:100%;max-width:440px;margin-top:5px;
+    font:inherit;font-size:12.5px;color:var(--txt);
+    background:var(--bg-2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;
+  }
+  .sync-panel input:focus{outline:none;border-color:var(--accent)}
+  .sync-panel .hint{font-weight:400;font-size:11.5px;color:var(--txt-dim)}
 
   /* ---------- Intro ---------- */
   .intro{
@@ -193,6 +217,7 @@
       <div class="btn-row">
         <button id="expandAll">Expand all</button>
         <button id="collapseAll">Collapse all</button>
+        <button id="syncBtn" title="Sync progress across devices through a secret GitHub gist">Sync</button>
         <button id="exportBtn" title="Download your progress as a JSON file">Export</button>
         <button id="importBtn" title="Merge progress from a previously exported JSON file">Import</button>
         <button id="resetAll" class="danger">Reset all progress</button>
@@ -215,7 +240,27 @@
     <div class="meta-line">
       <span>Last visit: <span id="lastVisit">—</span></span>
       <span>Last updated: <span id="lastUpdated">—</span></span>
-      <span>Progress is saved locally in this browser.</span>
+      <span id="syncStatus" class="sync-status">Sync off — this device only</span>
+    </div>
+
+    <div id="syncPanel" class="sync-panel" hidden>
+      <p>Sync keeps every device in step through a <strong>secret gist</strong> on your GitHub account. Secret means <em>unlisted</em>, not private — anyone who has the gist URL can read it, so treat the contents as public. Set this up once per device: create the gist here, then paste the same token and gist ID on the other laptop.</p>
+
+      <label>Personal access token
+        <input id="syncToken" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" />
+      </label>
+
+      <label>Gist ID <span class="hint">— leave blank on the first device to create one</span>
+        <input id="syncGist" type="text" autocomplete="off" spellcheck="false" placeholder="created automatically" />
+      </label>
+
+      <p class="hint">Create a <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Interview%20prep%20tracker" target="_blank" rel="noopener">classic token with only the <code>gist</code> scope</a>. That scope can read and write every gist on the account, so give it an expiry and don't do this on a shared machine — it is stored in this browser's <code>localStorage</code>. <a id="syncLink" href="#" target="_blank" rel="noopener" hidden>Open the gist ↗</a></p>
+
+      <div class="btn-row">
+        <button id="syncConnect">Connect &amp; sync</button>
+        <button id="syncNow">Sync now</button>
+        <button id="syncDisconnect" class="danger">Disconnect</button>
+      </div>
     </div>
   </div>
 </header>
@@ -227,7 +272,8 @@
     <p>Topics are ordered easiest → hardest and are meant to be worked <em>in order</em>: each one assumes the previous ones are solid. Open a topic, clear the <strong>Things to Know Before</strong> checklist first (that's the real gate), then work the 10 problems: <strong>5 Easy → 3 Medium → 2 Hard</strong>.</p>
     <p><strong>Solve everything in Kotlin.</strong> Idiomatic Kotlin is accepted in Google interviews, and it removes boilerplate so you spend the whiteboard time on the algorithm. A few habits that matter under interview conditions: use <code>IntArray</code>/<code>LongArray</code> instead of <code>Array&lt;Int&gt;</code> to avoid boxing in hot loops; <code>ArrayDeque</code> for both stack and queue; <code>PriorityQueue&lt;T&gt;(compareBy { … })</code> for heaps; <code>data class</code> for tuples; and <code>val</code> by default so mutation is visible.</p>
     <p>Always state complexity out loud before coding — Google interviewers score communication and trade-off reasoning as heavily as the working solution.</p>
-    <p><strong>Moving between devices.</strong> Progress is stored in your browser's <code>localStorage</code>, which is scoped to one origin, one browser and one device — a phone or a second laptop starts empty, and the local <code>file://</code> copy is a separate bucket from the hosted one. Use <strong>Export</strong> to download a small JSON file and <strong>Import</strong> to load it elsewhere. Import <em>merges</em> rather than overwrites (a solved problem never becomes unsolved), so importing twice is harmless; reset first if you want a clean overwrite.</p>
+    <p><strong>Moving between devices.</strong> Progress is stored in your browser's <code>localStorage</code>, which is scoped to one origin, one browser and one device — a phone or a second laptop starts empty, and the local <code>file://</code> copy is a separate bucket from the hosted one. <strong>Sync</strong> fixes that by keeping a copy in a secret GitHub gist: it pulls, merges and pushes on load and a couple of seconds after each change. <strong>Export</strong> and <strong>Import</strong> still work as a manual alternative and use the same file format as the gist. Merging is a union that keeps the earliest timestamp — a solved problem never becomes unsolved — so importing or syncing twice, in any order, is harmless.</p>
+    <p><strong>One caveat when sync is on:</strong> unchecking a box or resetting a topic is a deletion, and a union can't express deletion. The deletion is pushed to the gist immediately, but a second device that still holds the item and hasn't synced since can push it back. Sync both devices after a reset and it settles.</p>
     <p><strong>A note on the Easy tier for advanced topics:</strong> LeetCode simply has very few Easy problems for Tries, Union-Find, Fenwick/Segment Trees and shortest-path algorithms. For those topics the Easy slots hold deliberately chosen <em>warm-ups</em> that build the exact intuition the Medium/Hard problems need (prefix sums before Fenwick trees, BFS-by-level before Dijkstra, and so on). Two or three foundational problems intentionally appear under more than one topic.</p>
   </div>
 
@@ -236,7 +282,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <footer>
-    Single-file offline tracker · no backend, no dependencies · all state in <code>localStorage</code>.
+    Single-file tracker · no dependencies · state in <code>localStorage</code>, optionally mirrored to a secret GitHub gist.
   </footer>
 </div>
 
@@ -722,7 +768,12 @@ function writeNow(){
   catch(e){ console.warn("Could not save progress (storage full or blocked).", e); }
 }
 function save(touch){
-  if(touch) state.lastUpdated = new Date().toISOString();
+  // `touch` marks a progress change as opposed to a layout change (expand /
+  // collapse), so it is also the right hook for "this is worth syncing".
+  if(touch){
+    state.lastUpdated = new Date().toISOString();
+    schedulePush();
+  }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(writeNow, 60);
 }
@@ -921,6 +972,7 @@ root.addEventListener("change", e => {
     bag[key] = new Date().toISOString();
   }else{
     delete bag[key];
+    noteLocalDeletion();
   }
 
   li.classList.toggle("checked", box.checked);
@@ -941,6 +993,7 @@ root.addEventListener("click", e => {
 
     topic.problems.forEach(p => delete state.problems[pKey(id, p.s)]);
     topic.prereqs.forEach((_, i) => delete state.prereqs[preKey(id, i)]);
+    noteLocalDeletion();
     save(true);
 
     syncDomFromState(document.getElementById("topic-" + id));
@@ -990,6 +1043,7 @@ document.getElementById("resetAll").addEventListener("click", () => {
   state = emptyState();
   state.open = openState;
   state.lastVisit = new Date().toISOString();
+  noteLocalDeletion();
   save(true);
 
   syncDomFromState();
@@ -1034,15 +1088,20 @@ function mergeBag(target, incoming, valid, stats){
   }
 }
 
-document.getElementById("exportBtn").addEventListener("click", () => {
-  const payload = {
+// One builder for both transports, so a gist can be downloaded and imported
+// as a file and vice versa.
+function progressPayload(){
+  return {
     app:"google-interview-prep-tracker",
     schema:1,
     exportedAt:new Date().toISOString(),
     problems:state.problems,
     prereqs:state.prereqs
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(progressPayload(), null, 2)], {type:"application/json"});
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
   a.href = url;
@@ -1091,11 +1150,240 @@ importFile.addEventListener("change", () => {
 });
 
 /* ------------------------------------------------------------------ *
+ * GIST SYNC
+ *
+ * A secret gist is the shared bucket that localStorage cannot be. Each sync is
+ * pull → merge → push, reusing the same merge as Import.
+ *
+ * That read-modify-write is not atomic — GitHub offers no compare-and-swap on
+ * a gist — but it does not need to be. Completion is monotonic, so the merge
+ * is commutative, associative and idempotent (a join-semilattice). If device B
+ * writes between A's pull and A's push, A's push drops B's contribution, but B
+ * still holds it locally and re-pushes on its next sync. The system self-heals
+ * instead of resolving conflicts.
+ *
+ * The exception is DELETION, which a grow-only set cannot express: pulling
+ * would resurrect anything just unchecked. So a local deletion makes the next
+ * sync push-only. A second device still holding the deleted item that has not
+ * synced since can push it back; carrying tombstones (an LWW-element-set) is
+ * the real fix and is not worth the complexity here.
+ *
+ * The credentials live under their own storage key so that Reset and Export
+ * never touch them.
+ * ------------------------------------------------------------------ */
+const SYNC_KEY  = "gprep.sync.v1";
+const GIST_FILE = "interview-prep-progress.json";
+const GH_API    = "https://api.github.com";
+const PUSH_DEBOUNCE_MS = 2500;
+
+let sync = (() => {
+  try{ return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; }
+  catch(e){ return {}; }
+})();
+
+function saveSyncSettings(){
+  try{ localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); }
+  catch(e){ console.warn("Could not save sync settings.", e); }
+}
+
+const syncConfigured = () => !!(sync.token && sync.gistId);
+
+async function gh(path, method, body, keepalive){
+  const res = await fetch(GH_API + path, {
+    method: method || "GET",
+    headers: {
+      "Authorization": "Bearer " + sync.token,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    keepalive: !!keepalive
+  });
+
+  if(!res.ok){
+    // The three common failures need three different fixes, so name them.
+    let detail = "";
+    try{ detail = (await res.json()).message || ""; }catch(e){}
+    if(res.status === 401) throw new Error("GitHub rejected the token — it expired or was revoked. Paste a new one.");
+    if(res.status === 403) throw new Error("Token is missing the 'gist' scope" + (detail ? " (" + detail + ")" : "") + ".");
+    if(res.status === 404) throw new Error("Gist not found — check the ID, or the token cannot see it.");
+    throw new Error("GitHub error " + res.status + (detail ? " — " + detail : "") + ".");
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+function gistBody(){
+  return { files: { [GIST_FILE]: { content: JSON.stringify(progressPayload(), null, 2) } } };
+}
+
+async function pullRemote(){
+  const gist = await gh("/gists/" + sync.gistId);
+  const file = gist.files && gist.files[GIST_FILE];
+  if(!file) return null;                    // gist exists but we have never pushed to it
+  // GitHub inlines file content below 1 MB and this payload is a few KB even
+  // with every box ticked, so `truncated` cannot fire here.
+  try{ return JSON.parse(file.content); }
+  catch(e){ throw new Error("The gist holds invalid JSON — fix or delete it on GitHub."); }
+}
+
+const pushRemote = keepalive => gh("/gists/" + sync.gistId, "PATCH", gistBody(), keepalive);
+
+async function createGist(){
+  const gist = await gh("/gists", "POST", Object.assign({
+    description: "Google Interview Prep — DSA tracker progress",
+    public: false
+  }, gistBody()));
+  sync.gistId = gist.id;
+  saveSyncSettings();
+}
+
+let pendingDeletion = false;
+let pushTimer = null;
+let syncChain = Promise.resolve();   // serialises syncs; overlapping read-modify-writes would fight
+
+function noteLocalDeletion(){ pendingDeletion = true; }
+
+function schedulePush(){
+  if(!syncConfigured()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { pushTimer = null; runSync(); }, PUSH_DEBOUNCE_MS);
+}
+
+async function doSync(){
+  setSyncStatus("busy");
+
+  if(!pendingDeletion){
+    const remote = await pullRemote();
+    if(remote){
+      const stats = { added:0, already:0, skipped:0 };
+      mergeBag(state.problems, remote.problems, VALID_PROBLEM_KEYS, stats);
+      mergeBag(state.prereqs,  remote.prereqs,  VALID_PREREQ_KEYS,  stats);
+      if(stats.added){
+        state.lastUpdated = new Date().toISOString();
+        writeNow();                        // not save(true): that would schedule another push
+        syncDomFromState();
+        refreshDashboard();
+        toast(`Pulled ${stats.added} item${stats.added === 1 ? "" : "s"} from your other device.`);
+      }
+    }
+  }
+
+  await pushRemote();
+  pendingDeletion = false;                 // only once the deletion has actually reached the gist
+  sync.lastSync = new Date().toISOString();
+  saveSyncSettings();
+  setSyncStatus("ok");
+}
+
+// Every sync goes through the same promise chain so two read-modify-writes
+// never interleave — a manual click during a debounced push would otherwise
+// pull a gist the pending push had not written yet.
+function runSync(manual){
+  if(!syncConfigured()) return syncChain;
+  syncChain = syncChain
+    .then(doSync)
+    .then(() => { if(manual) toast("Synced with GitHub."); })
+    .catch(e => {
+      setSyncStatus("error", e.message);
+      if(manual) toast(e.message, true);
+      console.warn("Sync failed.", e);
+    });
+  return syncChain;
+}
+
+// A tab closed inside the debounce window would otherwise not reach the gist.
+// fetch keepalive survives teardown; sendBeacon cannot carry an Authorization
+// header. Push only — there is no time left to pull and merge.
+addEventListener("pagehide", () => {
+  if(pushTimer && syncConfigured()){
+    clearTimeout(pushTimer);
+    pushTimer = null;
+    pushRemote(true).catch(() => {});
+  }
+});
+
+/* ---------- Sync UI ---------- */
+const syncPanel = document.getElementById("syncPanel");
+const tokenInput = document.getElementById("syncToken");
+const gistInput  = document.getElementById("syncGist");
+const syncLink   = document.getElementById("syncLink");
+
+function setSyncStatus(kind, msg){
+  const el = document.getElementById("syncStatus");
+  el.className = "sync-status " + kind;
+  el.textContent =
+    kind === "off"   ? "Sync off — this device only" :
+    kind === "busy"  ? "Syncing…" :
+    kind === "error" ? "Sync failed — " + msg :
+    sync.lastSync    ? "Synced " + fmt(sync.lastSync) : "Sync on";
+}
+
+function renderSyncPanel(){
+  const on = syncConfigured();
+  tokenInput.value = sync.token  || "";
+  gistInput.value  = sync.gistId || "";
+  syncLink.hidden  = !on;
+  if(on) syncLink.href = "https://gist.github.com/" + sync.gistId;
+  document.getElementById("syncNow").disabled        = !on;
+  document.getElementById("syncDisconnect").disabled = !on;
+  setSyncStatus(on ? "ok" : "off");
+}
+
+document.getElementById("syncBtn").addEventListener("click", () => {
+  syncPanel.hidden = !syncPanel.hidden;
+  if(!syncPanel.hidden && !sync.token) tokenInput.focus();
+});
+
+document.getElementById("syncConnect").addEventListener("click", async () => {
+  const token  = tokenInput.value.trim();
+  const gistId = gistInput.value.trim();
+  if(!token){ toast("Paste a personal access token first.", true); return; }
+
+  const previous = { token: sync.token, gistId: sync.gistId };
+  sync.token  = token;
+  sync.gistId = gistId;
+  setSyncStatus("busy");
+
+  try{
+    // Cheapest call that proves both the token and the gist scope, so bad
+    // credentials are never written to storage.
+    await gh("/gists?per_page=1");
+    if(!sync.gistId){
+      await createGist();
+      toast("Created a secret gist. Copy its ID onto your other laptop.");
+    }
+  }catch(e){
+    sync.token  = previous.token;
+    sync.gistId = previous.gistId;
+    renderSyncPanel();
+    setSyncStatus("error", e.message);
+    toast(e.message, true);
+    return;
+  }
+
+  saveSyncSettings();
+  renderSyncPanel();
+  runSync(true);
+});
+
+document.getElementById("syncNow").addEventListener("click", () => runSync(true));
+
+document.getElementById("syncDisconnect").addEventListener("click", () => {
+  if(!confirm("Disconnect sync on this device?\n\nYour progress stays here and the gist stays on GitHub — only the token and gist ID are forgotten.")) return;
+  sync = {};
+  saveSyncSettings();
+  renderSyncPanel();
+  toast("Sync disconnected on this device.");
+});
+
+/* ------------------------------------------------------------------ *
  * INIT
  * ------------------------------------------------------------------ */
 document.getElementById("lastVisit").textContent = previousVisit ? fmt(previousVisit) : "first visit";
 refreshDashboard();
 save(false);
+renderSyncPanel();
+runSync();
 </script>
 </body>
 </html>
